@@ -1,8 +1,0 @@
-gunicorn
-flask
-flask-cors
-azure-search-documents
-openai
-python-dotenv
-marshmallow
-
