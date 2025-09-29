@@ -21,25 +21,22 @@ jobs:
           python-version: '3.13'
 
       - name: Create and start virtual environment
-        working-directory: ./backend
         run: |
           python -m venv venv
           source venv/bin/activate
 
       - name: Install dependencies
-        working-directory: ./backend
         run: pip install -r requirements.txt
 
       # Optional: Run tests here (pytest, Django test suites, etc.)
       # - name: Run tests
-      #   working-directory: ./backend
       #   run: pytest
 
       - name: Upload artifact for deployment jobs
         uses: actions/upload-artifact@v4
         with:
           name: python-app
-          path: ./backend
+          path: .
 
   deploy:
     runs-on: ubuntu-latest
@@ -58,7 +55,6 @@ jobs:
         with:
            creds: ${{ secrets.AZURE_CREDENTIALS }}
          
-
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         id: deploy-to-webapp
