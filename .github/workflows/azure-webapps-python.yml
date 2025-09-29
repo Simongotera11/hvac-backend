@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         working-directory: ./backend
         run: pip install -r requirements.txt
-        
+
       # Optional: Run tests here (pytest, Django test suites, etc.)
       # - name: Run tests
       #   working-directory: ./backend
@@ -53,7 +53,7 @@ jobs:
         with:
           name: python-app
 
-      - name: Login to Azure
+      - name: Login to Azure using Client Secret
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -67,4 +67,3 @@ jobs:
         with:
           app-name: 'hvac'
           slot-name: 'Production'
-
