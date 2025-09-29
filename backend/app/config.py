@@ -1,5 +1,5 @@
 import os
-from dotenv import load_dotenv
+#from dotenv import load_dotenv
 
 #load_dotenv()
 
@@ -36,3 +36,4 @@ class Config:
         if missing:
 
             raise ValueError(f"Missing required environment variables")
+
