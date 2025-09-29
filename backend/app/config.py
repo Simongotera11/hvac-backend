@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
+#load_dotenv()
 
 class Config:
     # Azure Search
@@ -34,4 +34,5 @@ class Config:
         
         missing = [var for var in required_vars if not var]
         if missing:
+
             raise ValueError(f"Missing required environment variables")
