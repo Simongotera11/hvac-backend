@@ -16,7 +16,7 @@ def ask_question():
         # Validate request
         data = validate_ask_request(request)
         question = data['question']
-        top_k = data.get('top_k', 3)
+        top_k = data.get('top_k', 6)
         
         # Search for relevant documents
         results = search_service.search_documents(question, top_k)
@@ -35,7 +35,9 @@ def ask_question():
         sources = []
         
         for result in results:
-            content = result.get('content') or result.get('merged_content') or result.get('text')
+            print(result,"\n\n")
+            
+            content = result.get('content') or result.get('merged_content') or result.get('text') or result.get('chunk')
             if content:
                 context_parts.append(content)
                 sources.append({
