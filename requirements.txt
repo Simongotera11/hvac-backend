@@ -5,3 +5,9 @@ azure-search-documents
 openai
 python-dotenv
 marshmallow
+flask_SQLAlchemy
+psycopg2
+PyJWT
+bcrypt
+flask_migrate
+

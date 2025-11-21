@@ -2,7 +2,6 @@ from flask import Blueprint, request, jsonify
 from app.services.search_service import SearchService
 from app.services.openai_service import OpenAIService
 from app.api.validators import validate_ask_request
-#from app.utils.exceptions import SearchServiceError, OpenAIServiceError
 
 api_bp = Blueprint('api', __name__)
 
@@ -34,9 +33,7 @@ def ask_question():
         context_parts = []
         sources = []
         
-        for result in results:
-            print(result,"\n\n")
-            
+        for result in results:        
             content = result.get('content') or result.get('merged_content') or result.get('text') or result.get('chunk')
             if content:
                 context_parts.append(content)
