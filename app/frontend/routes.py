@@ -238,3 +238,30 @@ def continue_chat(session_id):
             flash(f'Error: {str(e)}', 'danger')
     
     return redirect(url_for('frontend.view_session', session_id=session_id))
+
+
+@frontend_bp.route('/chat/<session_id>/delete', methods=['POST'])
+def delete_chat_session(session_id):
+    """Delete a chat session"""
+    if not is_authenticated():
+        return redirect(url_for('frontend.login'))
+    
+    try:
+        response = requests.delete(
+            f'{API_BASE_URL}/sessions/{session_id}',
+            headers=get_headers()
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            flash(f'Session "{data.get("session_title", "Chat")}" deleted successfully!', 'success')
+        elif response.status_code == 404:
+            flash('Session not found', 'danger')
+        elif response.status_code == 403:
+            flash('Unauthorized to delete this session', 'danger')
+        else:
+            flash('Error deleting session', 'danger')
+    except Exception as e:
+        flash(f'Error: {str(e)}', 'danger')
+    
+    return redirect(url_for('frontend.chat'))
