@@ -8,7 +8,7 @@ from datetime import datetime
 
 api_bp = Blueprint('api', __name__)
 
-
+# Don't initialize services at module level - initialize them when needed
 def get_search_service():
     """Lazy initialization of search service"""
     if not hasattr(g, 'search_service'):
@@ -22,6 +22,8 @@ def get_openai_service():
     return g.openai_service
 
 
+#  ASK ENDPOINT (REQUIRES AUTH)
+
 @api_bp.route('/ask', methods=['POST'])
 @jwt_required
 def ask_question():
@@ -32,12 +34,13 @@ def ask_question():
         data = validate_ask_request(request)
         question = data['question']
         top_k = data.get('top_k', 6)
-        session_id = data.get('session_id')  # Optional: continue conversation
-        print(f"\n\n\nSession ID: {session_id},{data}\n")
+        session_id = data.get("session_id")  # Optional: continue conversation
 
+      
+        # CREATE OR LOAD CHAT SESSION
+       
         if session_id:
             session = ChatSession.query.get(session_id)
-            print("\n\n\n\nLoaded session:", session)
             if not session or session.user_id != user.id:
                 return jsonify({"error": "Invalid session"}), 404
         else:
@@ -45,7 +48,9 @@ def ask_question():
             db.session.add(session)
             db.session.commit()
 
-       
+        
+        # SAVE USER MESSAGE
+        
         user_msg = ChatMessage(
             session_id=session.id,
             role="user",
@@ -55,7 +60,9 @@ def ask_question():
         db.session.add(user_msg)
         db.session.commit()
 
-     
+   
+        # Perform Vector Search (lazy init)
+      
         search_service = get_search_service()
         results = search_service.search_documents(question, top_k)
 
@@ -99,11 +106,15 @@ def ask_question():
         if len(context) > 15000:
             context = context[:15000]
 
-      
+       
+        # Query Azure OpenAI + collect tokens (lazy init)
+        
         openai_service = get_openai_service()
         answer, usage, cost = openai_service.generate_answer(question, context)
 
- 
+       
+        # SAVE ASSISTANT MESSAGE
+       
         assistant_msg = ChatMessage(
             session_id=session.id,
             role="assistant",
@@ -129,5 +140,92 @@ def ask_question():
             "success": True
         })
 
+    except Exception as e:
+        return jsonify({"error": str(e), "success": False}), 500
+
+
+#  GET CHAT SESSIONS BY USER (REQUIRES AUTH)
+
+@api_bp.route('/sessions', methods=['GET'])
+@jwt_required
+def get_user_sessions():
+    """Get all chat sessions for the authenticated user"""
+    try:
+        user = g.current_user
+        
+        # Query sessions ordered by most recent first
+        sessions = ChatSession.query.filter_by(user_id=user.id)\
+            .order_by(ChatSession.updated_at.desc())\
+            .all()
+        
+        sessions_data = []
+        for session in sessions:
+            sessions_data.append({
+                "id": str(session.id),
+                "title": session.title,
+                "created_at": session.created_at.isoformat(),
+                "updated_at": session.updated_at.isoformat(),
+                "message_count": len(session.messages)
+            })
+        
+        return jsonify({
+            "sessions": sessions_data,
+            "total": len(sessions_data),
+            "success": True
+        }), 200
+        
+    except Exception as e:
+        return jsonify({"error": str(e), "success": False}), 500
+
+
+
+#  GET CHAT MESSAGES BY SESSION (REQUIRES AUTH)
+@api_bp.route('/sessions/<uuid:session_id>/messages', methods=['GET'])
+@jwt_required
+def get_session_messages(session_id):
+    """Get all messages for a specific chat session"""
+    try:
+        user = g.current_user
+        
+        # Get the session and verify ownership
+        session = ChatSession.query.get(session_id)
+        
+        if not session:
+            return jsonify({"error": "Session not found", "success": False}), 404
+        
+        if session.user_id != user.id:
+            return jsonify({"error": "Unauthorized access to this session", "success": False}), 403
+        
+        # Get all messages ordered by creation time
+        messages = ChatMessage.query.filter_by(session_id=session_id)\
+            .order_by(ChatMessage.created_at.asc())\
+            .all()
+        
+        messages_data = []
+        for message in messages:
+            msg_data = {
+                "id": str(message.id),
+                "role": message.role,
+                "content": message.content,
+                "created_at": message.created_at.isoformat()
+            }
+            
+            # Include token/cost data for assistant messages
+            if message.role == "assistant":
+                msg_data["token_prompt"] = message.token_prompt
+                msg_data["token_completion"] = message.token_completion
+                msg_data["token_total"] = message.token_total
+                msg_data["cost_usd"] = float(message.cost_usd) if message.cost_usd else None
+            
+            messages_data.append(msg_data)
+        
+        return jsonify({
+            "session_id": str(session.id),
+            "session_title": session.title,
+            "messages": messages_data,
+            "total": len(messages_data),
+            "success": True
+        }), 200
+        
     except Exception as e:
         return jsonify({"error": str(e), "success": False}), 500

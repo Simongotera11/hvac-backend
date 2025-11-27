@@ -3,6 +3,7 @@ from app.config import Config
 from app.api.routes import api_bp
 from app.api.user import user_bp
 from app.services.auth_service import auth_bp
+from app.frontend.routes import frontend_bp  # Add frontend blueprint
 from flask_cors import CORS
 from flask_migrate import Migrate
 from app.models import db
@@ -22,8 +23,7 @@ def create_app():
     PORT = os.getenv("port")
     DBNAME = os.getenv("dbname")
     
-    print(f"Loaded ENV - User: {USER}, Host: {HOST}, Port: {PORT}, DB: {DBNAME}", flush=True)
-    
+   
     # Construct the SQLAlchemy connection string with SSL
     DATABASE_URL = f"postgresql+psycopg2://{USER}:{PASSWORD}@{HOST}:{PORT}/{DBNAME}?sslmode=require"
     
@@ -33,7 +33,10 @@ def create_app():
     app.config["SQLALCHEMY_ECHO"] = True  # Enable SQL logging
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
         "pool_pre_ping": True,
-        "connect_args": {"sslmode": "require"}
+        "connect_args": {
+            "sslmode": "require",
+            "gssencmode": "disable"  # Helps with some connection issues
+        }
     }
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev_change_me")
     app.config["ACCESS_TOKEN_MINUTES"] = int(os.getenv("ACCESS_TOKEN_MINUTES", 30))
@@ -52,35 +55,35 @@ def create_app():
     # Enable CORS
     CORS(app, origins=[app.config["FRONTEND_URL"]])
     
-    print("? CORS configured", flush=True)
     
     # Initialize database and migrations
-    print("Initializing database...", flush=True)
+   
     db.init_app(app)
-    print("? Database init_app completed", flush=True)
     
-    Migrate(app, db)
-    print("? Migrate configured", flush=True)
+    # TEMPORARILY COMMENT OUT MIGRATE TO TEST
+    # Migrate(app, db)
+    # print("? Migrate configured", flush=True)
     
-    print(f"? Database initialized with URI: {DATABASE_URL[:50]}...", flush=True)
-    
-    # Register blueprints
-    print("Registering blueprints...", flush=True)
+   
+
     app.register_blueprint(api_bp, url_prefix='/api/v1')
-    print("? api_bp registered", flush=True)
+  
     
     app.register_blueprint(user_bp, url_prefix='/api/v1/users')
-    print("? user_bp registered", flush=True)
+   
     
     app.register_blueprint(auth_bp, url_prefix='/api/v1/auth')
-    print("? auth_bp registered", flush=True)
+    app.register_blueprint(frontend_bp)  # Register frontend blueprint
     
-   # CLI command to create tables
+    
+    # CLI command to create tables
     @app.cli.command()
     def create_tables():
         """Create all database tables."""
         with app.app_context():
             db.create_all()
             print("? All tables created successfully!")
+    
+    
     
     return app

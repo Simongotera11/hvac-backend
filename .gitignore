@@ -21,3 +21,12 @@ pytest_cache/
 .coverage
 myvenv/
 db.sqlite3
+myvenv/
+*.egg-info/
+htmlcov/
+dist/
+build/
+pip-wheel-metadata/
+.tox/
+.coverage.*
+.cache
