@@ -21,7 +21,7 @@ def now():
     return datetime.now(timezone.utc)
 
 
-def create_token(user_id: int, role: str, secret_key, expires_minutes=30) -> str:
+def create_token(user_id: int,  secret_key, expires_minutes=30) -> str:
 	exp = now() + timedelta(minutes=expires_minutes)
 	payload = {
 		"sub": str(user_id),
@@ -77,19 +77,24 @@ def jwt_required(fn):
 def login():
     from flask import current_app as app
     data = request.get_json() or {}
+    try:
   
-    email = data.get("email")
+        email = data.get("email")
 
-    if  not email:
-        return jsonify({"error": 400, "message": "Email is required"}), 400
+        if  not email:
+            return jsonify({"error": 400, "message": "Email is required"}), 400
 
-    user = User.query.filter_by(email=email).first()
-    if not user:
-        return jsonify({"error": 401, "message": "Invalid credentials"}), 401
+        user = User.query.filter_by(email=email).first()
+        if not user:
+            return jsonify({"error": 401, "message": "Invalid credentials"}), 401
 
-    token = create_token(user_id=user.id,  secret_key=app.config["SECRET_KEY"])
-    return jsonify({
-        "access_token": token,
-        "token_type": "bearer",
-        "expires_in": app.config.get("ACCESS_TOKEN_MINUTES", 30) * 60
-    }), 200
+        token = create_token(user_id=user.id,  secret_key=app.config["SECRET_KEY"])
+        return jsonify({
+            "access_token": token,
+            "token_type": "bearer",
+            "expires_in": app.config.get("ACCESS_TOKEN_MINUTES", 30) * 60
+        }), 200
+    
+    except Exception as e:
+        print(e)
+        return jsonify({"error": 500, "message": str(e)}), 500

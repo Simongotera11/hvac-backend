@@ -31,6 +31,9 @@ def validate_ask_request(request_obj):
     if not question:
         raise ValueError("Question is required")
     
+    session_id = data.get('session_id')
+    
+    
     if not isinstance(question, str):
         raise ValueError("Question must be a string")
     
@@ -48,5 +51,6 @@ def validate_ask_request(request_obj):
     
     return {
         'question': question.strip(),
-        'top_k': top_k
+        'top_k': top_k,
+        'session_id': session_id
     }
