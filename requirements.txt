@@ -12,4 +12,5 @@ bcrypt
 flask_migrate
 flask-wtf
 requests
+email-validator
 

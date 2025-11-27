@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}My Chats - HVAC Chat{% endblock %}
+
+{% block content %}
+<div class="row">
+	<div class="col-12">
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<h2 class="mb-0">?? My Chat Sessions</h2>
+			<a href="{{ url_for('frontend.new_chat') }}" class="btn btn-primary btn-lg">
+				<span class="me-2">+</span> New Chat
+			</a>
+		</div>
+
+		{% if sessions %}
+		<div class="row g-3">
+			{% for session in sessions %}
+			<div class="col-md-6 col-lg-4">
+				<a href="{{ url_for('frontend.view_session', session_id=session.id) }}" class="text-decoration-none">
+					<div class="card session-card h-100">
+						<div class="card-body">
+							<h5 class="card-title text-primary mb-3">
+								{{ session.title[:60] if session.title else 'Untitled Chat' }}
+								{% if session.title and session.title|length > 60 %}...{% endif %}
+							</h5>
+							<div class="d-flex justify-content-between text-muted small">
+								<span>
+									<strong>?? Messages:</strong> {{ session.message_count }}
+								</span>
+								<span>
+									<strong>?? Updated:</strong> {{ session.updated_at[:10] }}
+								</span>
+							</div>
+						</div>
+					</div>
+				</a>
+			</div>
+			{% endfor %}
+		</div>
+		{% else %}
+		<div class="alert alert-info text-center py-5">
+			<h4 class="mb-3">No chat sessions yet</h4>
+			<p class="mb-3">Start your first conversation about HVAC systems!</p>
+			<a href="{{ url_for('frontend.new_chat') }}" class="btn btn-primary btn-lg">
+				Start New Chat
+			</a>
+		</div>
+		{% endif %}
+	</div>
+</div>
+{% endblock %}

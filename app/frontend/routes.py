@@ -14,8 +14,8 @@ API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api/v1')
 # ========== FORMS ==========
 class LoginForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
+    password = PasswordField('Password', validators=[DataRequired()])  # ? ADD THIS LINE
     submit = SubmitField('Login')
-
 
 class RegisterForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
@@ -80,6 +80,11 @@ def register():
     return render_template('register.html', form=form)
 
 
+
+
+
+# Then in the login route, update the API call:
+
 @frontend_bp.route('/login', methods=['GET', 'POST'])
 def login():
     """User login page"""
@@ -91,7 +96,10 @@ def login():
         try:
             response = requests.post(
                 f'{API_BASE_URL}/auth/login',
-                json={'email': form.email.data}
+                json={
+                    'email': form.email.data,
+                    'password': form.password.data  # ? ADD THIS LINE
+                }
             )
             
             if response.status_code == 200:
