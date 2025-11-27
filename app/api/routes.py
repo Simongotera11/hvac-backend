@@ -229,3 +229,50 @@ def get_session_messages(session_id):
         
     except Exception as e:
         return jsonify({"error": str(e), "success": False}), 500
+    
+
+#  DELETE CHAT SESSION (REQUIRES AUTH)
+@api_bp.route('/sessions/<uuid:session_id>', methods=['DELETE'])
+@jwt_required
+def delete_session(session_id):
+    """Delete a specific chat session and all its messages"""
+    try:
+        user = g.current_user
+        
+        # Get the session and verify ownership
+        session = ChatSession.query.get(session_id)
+        
+        if not session:
+            return jsonify({
+                "error": "Session not found",
+                "success": False
+            }), 404
+        
+        if session.user_id != user.id:
+            return jsonify({
+                "error": "Unauthorized access to this session",
+                "success": False
+            }), 403
+        
+        # Get message count before deletion (for confirmation)
+        message_count = len(session.messages)
+        session_title = session.title
+        
+        # Delete the session (messages will be deleted automatically due to cascade)
+        db.session.delete(session)
+        db.session.commit()
+        
+        return jsonify({
+            "message": "Session deleted successfully",
+            "session_id": str(session_id),
+            "session_title": session_title,
+            "messages_deleted": message_count,
+            "success": True
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({
+            "error": str(e),
+            "success": False
+        }), 500
