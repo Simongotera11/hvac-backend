@@ -20,7 +20,7 @@ def create_app():
     USER = os.getenv("user")
     PASSWORD = os.getenv("password")
     HOST = os.getenv("host")
-    PORT = os.getenv("port")
+    PORT = os.getenv("db_port")
     DBNAME = os.getenv("dbname")
     
    
