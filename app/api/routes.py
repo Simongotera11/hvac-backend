@@ -149,9 +149,11 @@ def ask_question():
 @api_bp.route('/sessions', methods=['GET'])
 @jwt_required
 def get_user_sessions():
+    print("\n\n\nFetching chat sessions endpoint called")
     """Get all chat sessions for the authenticated user"""
     try:
         user = g.current_user
+        print(f"\n\n\nFetching sessions for user {user.id}")
         
         # Query sessions ordered by most recent first
         sessions = ChatSession.query.filter_by(user_id=user.id)\
@@ -175,6 +177,7 @@ def get_user_sessions():
         }), 200
         
     except Exception as e:
+        print(f"\n\n\nError fetching sessions: {e}")
         return jsonify({"error": str(e), "success": False}), 500
 
 
@@ -189,12 +192,15 @@ def get_session_messages(session_id):
         
         # Get the session and verify ownership
         session = ChatSession.query.get(session_id)
+        print(f"\n\n\nFetching messages for session {session_id} of user {user.id}")
         
         if not session:
             return jsonify({"error": "Session not found", "success": False}), 404
         
         if session.user_id != user.id:
             return jsonify({"error": "Unauthorized access to this session", "success": False}), 403
+        
+        
         
         # Get all messages ordered by creation time
         messages = ChatMessage.query.filter_by(session_id=session_id)\
@@ -228,6 +234,7 @@ def get_session_messages(session_id):
         }), 200
         
     except Exception as e:
+        print(f"\n\n\n\n\n\nError fetching messages: {e}\n\n\n\n\n")
         return jsonify({"error": str(e), "success": False}), 500
     
 

@@ -1,0 +1,63 @@
+name: Python Tests
+
+on:
+    push:
+        branches: [main, develop]
+    pull_request:
+        branches: [main, develop]
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Set up Python
+              uses: actions/setup-python@v4
+              with:
+                  python-version: "3.11"
+
+            - name: Install dependencies
+              run: |
+                  python -m pip install --upgrade pip
+                  pip install -r requirements.txt
+                  pip install pytest pytest-cov
+
+            - name: Create .env file for testing
+              run: |
+                  cat > .env << EOF
+                  # Application Configuration
+                  SECRET_KEY=test-secret-key
+                  ACCESS_TOKEN_MINUTES=30
+                  FRONTEND_URL=http://localhost:3000
+
+                  # Azure Search Configuration (mocked in tests)
+                  AZURE_SEARCH_ENDPOINT=https://test-search-endpoint.search.windows.net
+                  AZURE_SEARCH_INDEX_NAME=test-index
+                  AZURE_SEARCH_API_KEY=test-search-key
+
+                  # Azure OpenAI Configuration (mocked in tests)
+                  AZURE_OPENAI_ENDPOINT=https://test-openai-endpoint.openai.azure.com/
+                  AZURE_OPENAI_KEY=test-openai-key
+                  AZURE_OPENAI_DEPLOYMENT=test-deployment
+
+                  # API Settings
+                  DEFAULT_TOP_K=3
+                  MAX_CONTEXT_LENGTH=15000
+                  EOF
+
+            - name: Run tests with pytest
+              env:
+                  TESTING: "True"
+              run: |
+                  pytest tests/ -v --cov=app --cov-report=xml
+
+            - name: Upload coverage to Codecov
+              uses: codecov/codecov-action@v3
+              with:
+                  file: ./coverage.xml
+                  flags: unittests
+                  env_vars: OS,PYTHON
+                  name: codecov-umbrella
+                  fail_ci_if_error: false
