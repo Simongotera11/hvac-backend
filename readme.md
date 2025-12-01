@@ -6,8 +6,9 @@ A Flask-based backend API for an HVAC knowledge base chatbot using Retrieval-Aug
 
 **Full Deployed Version:** [https://black-bay-0bcf17d0f.1.azurestaticapps.net](https://black-bay-0bcf17d0f.1.azurestaticapps.net)
 
-> **Note:** The frontend code for the deployed version is in a separate repository. This backend includes an alternative Flask-WTF web interface that can only be used for local development.
+> **Note:** The react frontend code for the deployed version is in a separate repository (found below). This backend includes an alternative Flask-WTF web interface that can only be used for local development.
 
+** React Frontend Repository:** [https://github.com/Simongotera11/hvac-chatbot-frontend](https://github.com/Simongotera11/hvac-chatbot-frontend)
 ---
 
 ## Table of Contents
