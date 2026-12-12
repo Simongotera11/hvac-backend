@@ -1,0 +1,150 @@
+{"id": "48-50A-22PD-01", "rank": 1, "note": "ECB1 is correct, but its actuator control role is missing from the selected excerpts.", "keywords": true, "correct": true, "faithful": false, "exact_citations": 1, "citations": 2, "cost": "0.001074"}
+{"id": "48-50A-22PD-02", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001139"}
+{"id": "48-50A-22PD-03", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 2, "cost": "0.001142"}
+{"id": "48-50A-22PD-04", "rank": null, "note": ""}
+{"id": "48-50A-22PD-05", "rank": null, "note": ""}
+{"id": "48-50A-22PD-06", "rank": null, "note": ""}
+{"id": "48-50A-22PD-07", "rank": null, "note": ""}
+{"id": "48-50A-22PD-08", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 2, "citations": 2, "cost": "0.001086"}
+{"id": "48-50A-22PD-09", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 2, "citations": 2, "cost": "0.001240"}
+{"id": "48-50A-22PD-10", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001236"}
+{"id": "48-50FC-4-7-05PD-01", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001664"}
+{"id": "48-50FC-4-7-05PD-02", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 2, "cost": "0.001162"}
+{"id": "48-50FC-4-7-05PD-03", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-04", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-05", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-06", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001073"}
+{"id": "48-50FC-4-7-05PD-07", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001351"}
+{"id": "48-50FC-4-7-05PD-08", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001323"}
+{"id": "48-50FC-4-7-05PD-09", "rank": 1, "note": "Omitted tubular construction.", "keywords": false, "correct": true, "faithful": true, "exact_citations": 1, "citations": 2, "cost": "0.001193"}
+{"id": "48-50FC-4-7-05PD-10", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001131"}
+{"id": "507348-09a-01", "rank": null, "note": ""}
+{"id": "507348-09a-02", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.000938"}
+{"id": "507348-09a-03", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001082"}
+{"id": "507348-09a-04", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001170"}
+{"id": "507348-09a-05", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001311"}
+{"id": "507348-09a-06", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001213"}
+{"id": "507348-09a-07", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001355"}
+{"id": "507348-09a-08", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001073"}
+{"id": "507348-09a-09", "rank": null, "note": ""}
+{"id": "507348-09a-10", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001180"}
+{"id": "48-50A-22PD-11", "rank": null, "note": ""}
+{"id": "48-50A-22PD-12", "rank": 1, "note": "Additional nomenclature detail comes from the FC manual.", "keywords": true, "correct": true, "faithful": false, "exact_citations": 1, "citations": 2, "cost": "0.001442"}
+{"id": "48-50A-22PD-13", "rank": null, "note": ""}
+{"id": "48-50A-22PD-14", "rank": null, "note": ""}
+{"id": "48-50A-22PD-15", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001265"}
+{"id": "48-50A-22PD-16", "rank": 5, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001088"}
+{"id": "48-50A-22PD-17", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001170"}
+{"id": "48-50A-22PD-18", "rank": null, "note": ""}
+{"id": "48-50A-22PD-19", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.000993"}
+{"id": "48-50A-22PD-20", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001082"}
+{"id": "48-50FC-4-7-05PD-11", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 2, "cost": "0.001412"}
+{"id": "48-50FC-4-7-05PD-12", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 3, "cost": "0.001359"}
+{"id": "48-50FC-4-7-05PD-13", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-14", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001220"}
+{"id": "48-50FC-4-7-05PD-15", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001269"}
+{"id": "48-50FC-4-7-05PD-16", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-17", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001148"}
+{"id": "48-50FC-4-7-05PD-18", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001043"}
+{"id": "48-50FC-4-7-05PD-19", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001285"}
+{"id": "48-50FC-4-7-05PD-20", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001301"}
+{"id": "507348-09a-11", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001326"}
+{"id": "507348-09a-12", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001112"}
+{"id": "507348-09a-13", "rank": 1, "note": "Added airflow advice from Carrier manuals for a KGB thermostat question.", "keywords": true, "correct": true, "faithful": false, "exact_citations": 1, "citations": 3, "cost": "0.001398"}
+{"id": "507348-09a-14", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001156"}
+{"id": "507348-09a-15", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 2, "cost": "0.001381"}
+{"id": "507348-09a-16", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001335"}
+{"id": "507348-09a-17", "rank": null, "note": ""}
+{"id": "507348-09a-18", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001286"}
+{"id": "507348-09a-19", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001411"}
+{"id": "507348-09a-20", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001515"}
+{"id": "48-50A-22PD-21", "rank": 4, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 0, "citations": 1, "cost": "0.001144"}
+{"id": "48-50A-22PD-22", "rank": null, "note": ""}
+{"id": "48-50A-22PD-23", "rank": null, "note": ""}
+{"id": "48-50A-22PD-24", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001319"}
+{"id": "48-50A-22PD-25", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.000857"}
+{"id": "48-50A-22PD-26", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001135"}
+{"id": "48-50A-22PD-27", "rank": null, "note": ""}
+{"id": "48-50A-22PD-28", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001094"}
+{"id": "48-50A-22PD-29", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001187"}
+{"id": "48-50A-22PD-30", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001130"}
+{"id": "48-50A-22PD-31", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001321"}
+{"id": "48-50A-22PD-32", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001683"}
+{"id": "48-50A-22PD-33", "rank": 4, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001095"}
+{"id": "48-50A-22PD-34", "rank": 1, "note": "Abstained. The expected 80\u00b0F SHC basis was missing from the selected excerpts.", "keywords": false, "correct": false, "faithful": null, "exact_citations": 0, "citations": 3, "cost": "0.001344"}
+{"id": "48-50A-22PD-35", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 2, "citations": 2, "cost": "0.001484"}
+{"id": "48-50A-22PD-36", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001299"}
+{"id": "48-50A-22PD-37", "rank": 4, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001075"}
+{"id": "48-50A-22PD-38", "rank": null, "note": ""}
+{"id": "48-50A-22PD-39", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 2, "citations": 2, "cost": "0.001218"}
+{"id": "48-50A-22PD-40", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001154"}
+{"id": "48-50A-22PD-41", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001034"}
+{"id": "48-50A-22PD-42", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.000974"}
+{"id": "48-50A-22PD-43", "rank": 5, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001297"}
+{"id": "48-50A-22PD-44", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.000956"}
+{"id": "48-50A-22PD-45", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001059"}
+{"id": "48-50A-22PD-46", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 2, "cost": "0.001339"}
+{"id": "48-50A-22PD-47", "rank": null, "note": ""}
+{"id": "48-50A-22PD-48", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001095"}
+{"id": "48-50A-22PD-49", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 0, "citations": 1, "cost": "0.001087"}
+{"id": "48-50A-22PD-50", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.000857"}
+{"id": "48-50FC-4-7-05PD-21", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001268"}
+{"id": "48-50FC-4-7-05PD-22", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001088"}
+{"id": "48-50FC-4-7-05PD-23", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-24", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001361"}
+{"id": "48-50FC-4-7-05PD-25", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-26", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.000986"}
+{"id": "48-50FC-4-7-05PD-27", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-28", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001847"}
+{"id": "48-50FC-4-7-05PD-29", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-30", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-31", "rank": 2, "note": "Detailed damper control sequence came from the A-series manual.", "keywords": true, "correct": true, "faithful": false, "exact_citations": 1, "citations": 3, "cost": "0.001382"}
+{"id": "48-50FC-4-7-05PD-32", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-33", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-34", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001125"}
+{"id": "48-50FC-4-7-05PD-35", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001158"}
+{"id": "48-50FC-4-7-05PD-36", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001334"}
+{"id": "48-50FC-4-7-05PD-37", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001070"}
+{"id": "48-50FC-4-7-05PD-38", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001046"}
+{"id": "48-50FC-4-7-05PD-39", "rank": 4, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001991"}
+{"id": "48-50FC-4-7-05PD-40", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001035"}
+{"id": "48-50FC-4-7-05PD-41", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-42", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001392"}
+{"id": "48-50FC-4-7-05PD-43", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-44", "rank": 4, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001218"}
+{"id": "48-50FC-4-7-05PD-45", "rank": null, "note": ""}
+{"id": "48-50FC-4-7-05PD-46", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 2, "cost": "0.000948"}
+{"id": "48-50FC-4-7-05PD-47", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001100"}
+{"id": "48-50FC-4-7-05PD-48", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001043"}
+{"id": "48-50FC-4-7-05PD-49", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 2, "cost": "0.001310"}
+{"id": "48-50FC-4-7-05PD-50", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001193"}
+{"id": "507348-09a-21", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001158"}
+{"id": "507348-09a-22", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001007"}
+{"id": "507348-09a-23", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 2, "citations": 2, "cost": "0.001130"}
+{"id": "507348-09a-24", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001151"}
+{"id": "507348-09a-25", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001109"}
+{"id": "507348-09a-26", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001016"}
+{"id": "507348-09a-27", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 2, "citations": 2, "cost": "0.001062"}
+{"id": "507348-09a-28", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001212"}
+{"id": "507348-09a-29", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001162"}
+{"id": "507348-09a-30", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001268"}
+{"id": "507348-09a-31", "rank": 5, "note": "Added a TB6 input from another product family to the KCB answer.", "keywords": true, "correct": false, "faithful": false, "exact_citations": 1, "citations": 2, "cost": "0.001406"}
+{"id": "507348-09a-32", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001187"}
+{"id": "507348-09a-33", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001264"}
+{"id": "507348-09a-34", "rank": 1, "note": "Correct high-speed adjustment, but the added G low-speed claim is unsupported by the cited Y1/Y2 text.", "keywords": true, "correct": true, "faithful": false, "exact_citations": 1, "citations": 2, "cost": "0.001591"}
+{"id": "507348-09a-35", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001172"}
+{"id": "507348-09a-36", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001246"}
+{"id": "507348-09a-37", "rank": null, "note": ""}
+{"id": "507348-09a-38", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001375"}
+{"id": "507348-09a-39", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001178"}
+{"id": "507348-09a-40", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001148"}
+{"id": "507348-09a-41", "rank": 2, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001376"}
+{"id": "507348-09a-42", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001379"}
+{"id": "507348-09a-43", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001223"}
+{"id": "507348-09a-44", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001343"}
+{"id": "507348-09a-45", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001226"}
+{"id": "507348-09a-46", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001138"}
+{"id": "507348-09a-47", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001211"}
+{"id": "507348-09a-48", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001120"}
+{"id": "507348-09a-49", "rank": 3, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.001146"}
+{"id": "507348-09a-50", "rank": 1, "note": "", "keywords": true, "correct": true, "faithful": true, "exact_citations": 1, "citations": 1, "cost": "0.000990"}
