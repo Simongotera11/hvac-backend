@@ -3,7 +3,7 @@
 A Flask-based backend API for an HVAC knowledge base chatbot using Retrieval-Augmented Generation (RAG) with Azure AI Search and Azure OpenAI.
 
 ## Live Demo
-- Watch demo video here:  [https://drive.google.com/file/d/1VUoZFCOVhkzJWhiTYAOpbS3nLUMXYYHv/view?usp=sharing](https://drive.google.com/file/d/1VUoZFCOVhkzJWhiTYAOpbS3nLUMXYYHv/view?usp=sharing)
+- Watch demo video here:  [https://drive.google.com/file/d/1OGb0yVglwtgQK5IV_KqJK3dSvWhxFRoX/view?usp=sharing](https://drive.google.com/file/d/1OGb0yVglwtgQK5IV_KqJK3dSvWhxFRoX/view?usp=sharing)
 
 
 ** React Frontend Repository:** [https://github.com/Simongotera11/hvac-chatbot-frontend](https://github.com/Simongotera11/hvac-chatbot-frontend)
