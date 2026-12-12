@@ -3,8 +3,6 @@ Request validation utilities for API endpoints.
 Simple manual validation without external dependencies.
 """
 
-from flask import request
-
 
 def validate_ask_request(request_obj):
     """

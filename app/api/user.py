@@ -1,11 +1,10 @@
 from flask import Blueprint, request, jsonify
 from app.models import db, User
-from app.services.auth_service import hash_password, verify_password
+from app.services.auth_service import hash_password
 import re
 
 user_bp = Blueprint("users", __name__)
 
-print("LOADED user_bp", flush=True)
 # ---------------------------
 # CREATE USER (POST /users)
 # ---------------------------

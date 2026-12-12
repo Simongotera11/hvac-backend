@@ -15,12 +15,3 @@ __all__ = [
     'SearchService',
     'OpenAIService'
 ]
-
-def get_search_service():
-    """Get a SearchService instance."""
-    return SearchService()
-
-def get_openai_service():
-    """Get an OpenAIService instance."""
-    return OpenAIService()
-

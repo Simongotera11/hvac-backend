@@ -28,7 +28,8 @@ COPY . .
 
 # Create a non-root user
 RUN useradd -m -u 1000 appuser && \
-	chown -R appuser:appuser /app
+	mkdir -p /home/appuser/.IdentityService && chmod 700 /home/appuser/.IdentityService && \
+	chown -R appuser:appuser /app /home/appuser/.IdentityService
 
 # Switch to non-root user
 USER appuser

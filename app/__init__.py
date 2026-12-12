@@ -3,51 +3,49 @@ from app.config import Config
 from app.api.routes import api_bp
 from app.api.user import user_bp
 from app.services.auth_service import auth_bp
-from app.frontend.routes import frontend_bp
 from flask_cors import CORS
 from flask_migrate import Migrate
 from app.models import db
-from dotenv import load_dotenv
+from sqlalchemy.engine import URL
 import os
 
-# Load environment variables ONCE at module level
-load_dotenv()
 
 def create_app():
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=None)
     
-    # Check if we're in testing mode FIRST
-    if os.getenv('TESTING') == 'True':
-        # Use SQLite for testing
-        app.config["SQLALCHEMY_DATABASE_URI"] = 'sqlite:///:memory:'
-        app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-        app.config["SQLALCHEMY_ECHO"] = False
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    if os.getenv("TESTING") == "True":
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
     else:
-        # Use PostgreSQL for production/development
-        USER = os.getenv("user")
-        PASSWORD = os.getenv("password")
-        HOST = os.getenv("host")
-        PORT = os.getenv("db_port")
-        DBNAME = os.getenv("dbname")
-        
-        # Construct the SQLAlchemy connection string with SSL
-        DATABASE_URL = f"postgresql+psycopg2://{USER}:{PASSWORD}@{HOST}:{PORT}/{DBNAME}?sslmode=require"
-        
-        app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
-        app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-        app.config["SQLALCHEMY_ECHO"] = False
+        default_env = "production" if os.getenv("WEBSITE_INSTANCE_ID") else "development"
+        environment = os.getenv("APP_ENV", default_env).strip().lower()
+        if environment == "production":
+            keys = ("user", "password", "host", "db_port", "dbname")
+            missing = [key for key in keys if not os.getenv(key)]
+            if missing:
+                raise ValueError(f"Missing production database settings: {', '.join(missing)}")
+            url = URL.create(
+                "postgresql+psycopg2", username=os.environ["user"],
+                password=os.environ["password"], host=os.environ["host"],
+                port=int(os.environ["db_port"]), database=os.environ["dbname"],
+                query={"sslmode": "require"},
+            )
+        elif environment == "development":
+            url = URL.create(
+                "postgresql+psycopg2", username="hvac", password="hvac_dev",
+                host=os.getenv("LOCAL_DB_HOST", "127.0.0.1"),
+                port=int(os.getenv("LOCAL_DB_PORT", "5432")), database="hvac",
+            )
+        else:
+            raise ValueError("APP_ENV must be development or production")
+
+        app.config["SQLALCHEMY_DATABASE_URI"] = url
         app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-            "pool_size": 10,
-            "pool_recycle": 3600,
-            "pool_pre_ping": True,
+            "pool_size": 10, "pool_recycle": 3600, "pool_pre_ping": True,
             "max_overflow": 20,
-            "connect_args": {
-                "sslmode": "require",
-                "gssencmode": "disable",
-                "connect_timeout": 10
-            }
+            "connect_args": {"gssencmode": "disable", "connect_timeout": 10},
         }
-    
+
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev_change_me")
     app.config["ACCESS_TOKEN_MINUTES"] = int(os.getenv("ACCESS_TOKEN_MINUTES", 30))
     
@@ -59,6 +57,7 @@ def create_app():
     app.config["AZURE_OPENAI_KEY"] = Config.AZURE_OPENAI_KEY
     app.config["AZURE_OPENAI_DEPLOYMENT"] = Config.AZURE_OPENAI_DEPLOYMENT
     app.config["DEFAULT_TOP_K"] = Config.DEFAULT_TOP_K
+    app.config["SEARCH_DIAGNOSTICS"] = os.getenv("SEARCH_DIAGNOSTICS", "").lower() == "true"
     app.config["MAX_CONTEXT_LENGTH"] = Config.MAX_CONTEXT_LENGTH
     app.config["FRONTEND_URL"] = Config.FRONTEND_URL or "http://localhost:3000"
     
@@ -76,7 +75,6 @@ def create_app():
     app.register_blueprint(api_bp, url_prefix='/api/v1')
     app.register_blueprint(user_bp, url_prefix='/api/v1/users')
     app.register_blueprint(auth_bp, url_prefix='/api/v1/auth')
-    app.register_blueprint(frontend_bp)
 
     
     # CLI commands (only for non-testing)

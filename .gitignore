@@ -34,3 +34,6 @@ pip-wheel-metadata/
 nosetests.xml
 coverage.xml
 *.cover
+.env
+
+/PRODUCTION_READINESS.md

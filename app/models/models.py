@@ -4,7 +4,7 @@ from flask_sqlalchemy import SQLAlchemy
 
 from sqlalchemy import (
     Column, String, Integer, DateTime,
-    ForeignKey, Text, Numeric
+    ForeignKey, Text, Numeric, JSON
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -61,3 +61,11 @@ class ChatMessage(db.Model):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     session = relationship("ChatSession", back_populates="messages")
+
+
+class MessageEvidence(db.Model):
+    __tablename__ = "chat_message_evidence"
+
+    message_id = Column(UUID(as_uuid=True), ForeignKey("chat_messages.id", ondelete="CASCADE"),
+                        primary_key=True)
+    passages = Column(JSON, nullable=False)

@@ -1,76 +1,49 @@
-import uuid
-from sqlalchemy.engine import Engine
-from sqlalchemy import event
-
-@event.listens_for(Engine, "before_cursor_execute")
-def convert_uuid(conn, cursor, statement, parameters, context, executemany):
-    if isinstance(parameters, (list, tuple)):
-        parameters = [
-            str(p) if isinstance(p, uuid.UUID) else p
-            for p in parameters
-        ]
-    elif isinstance(parameters, dict):
-        for k, v in parameters.items():
-            if isinstance(v, uuid.UUID):
-                parameters[k] = str(v)
-    return statement, parameters
-
-import sys
-import os
-
-# Add the parent directory to the path so we can import app
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 import pytest
+
 from app import create_app
-from app.models import db
+from app.models import ChatSession, User, db
+from app.services.auth_service import create_token, hash_password
 
 
-def pytest_configure(config):
-    """Configure pytest - set test mode"""
-    # Set environment variable to indicate we're in test mode
-    os.environ['TESTING'] = 'True'
-    
-    # Suppress warnings during tests
-    import warnings
-    warnings.filterwarnings("ignore", category=DeprecationWarning)
-    warnings.filterwarnings("ignore", category=UserWarning)
+@pytest.fixture
+def app(monkeypatch):
+    # The factory selects the in-memory database before SQLAlchemy initializes.
+    monkeypatch.setenv("TESTING", "True")
+    app = create_app()
+    app.config.update(TESTING=True, SECRET_KEY="test-secret-key")
+    with app.app_context():
+        db.create_all()
+    yield app
+    with app.app_context():
+        db.drop_all()
 
 
-@pytest.fixture(scope='function')
-def app():
-    """Create application for the tests with isolated test database."""
-    # Force test configuration and override database
-    os.environ['TESTING'] = 'True'
-    
-    _app = create_app()
-    
-    # Override ALL database configuration for tests
-    _app.config['TESTING'] = True
-    _app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
-    _app.config['SECRET_KEY'] = 'test-secret-key-do-not-use-in-production'
-    _app.config['WTF_CSRF_ENABLED'] = False
-    _app.config['SQLALCHEMY_ECHO'] = False  # Disable SQL logging in tests
-    
-    # Remove any existing engine options that might point to PostgreSQL
-    if 'SQLALCHEMY_ENGINE_OPTIONS' in _app.config:
-        _app.config.pop('SQLALCHEMY_ENGINE_OPTIONS')
-    
-    ctx = _app.app_context()
-    ctx.push()
-
-    # Create all tables
-    db.create_all()
-
-    yield _app
-
-    # Clean up
-    db.session.remove()
-    db.drop_all()
-    ctx.pop()
+@pytest.fixture
+def client(app):
+    return app.test_client()
 
 
-@pytest.fixture(scope='function')
-def db_session(app):
-    """Create a new database session for a test."""
-    return db
+@pytest.fixture
+def test_user(app):
+    with app.app_context():
+        user = User(email="test@example.com", password_hash=hash_password("testpassword123"))
+        db.session.add(user)
+        db.session.commit()
+        db.session.refresh(user)
+        return user
+
+
+@pytest.fixture
+def auth_headers(app, test_user):
+    token = create_token(test_user.id, app.config["SECRET_KEY"])
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def test_session(app, test_user):
+    with app.app_context():
+        session = ChatSession(user_id=test_user.id, title="Test Session")
+        db.session.add(session)
+        db.session.commit()
+        db.session.refresh(session)
+        return session

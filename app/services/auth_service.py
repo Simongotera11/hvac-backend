@@ -3,6 +3,7 @@ from app.models import User, db
 import jwt
 from datetime import datetime, timedelta, timezone
 from functools import wraps
+from uuid import UUID
 import bcrypt
 
 ALG = "HS256"
@@ -37,10 +38,6 @@ def create_token(user_id: int, secret_key, expires_minutes=30) -> str:
     return token
 
 
-def decode_token(token: str, secret_key: str):
-    return jwt.decode(token, secret_key, algorithms=["HS256"])
-
-
 def jwt_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -60,11 +57,14 @@ def jwt_required(fn):
             return jsonify({"error": 401, "message": "Invalid token"}), 401
 
         # load user from DB
-        user = User.query.get(data["sub"])
+        try:
+            user_id = UUID(data["sub"])
+        except (KeyError, ValueError, TypeError):
+            return jsonify({"error": 401, "message": "Invalid token subject"}), 401
+        user = db.session.get(User, user_id)
         if not user:
             return jsonify({"error": 404, "message": "User not found"}), 404
 
-        g.jwt = data
         g.current_user = user
         return fn(*args, **kwargs)
 
