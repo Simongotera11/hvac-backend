@@ -76,13 +76,28 @@ def select_passages(results, question, search_query, limit):
             break
         if not excerpt.strip() or excerpt in seen:
             continue
-        if any(p["rank"] == rank and abs(start - p["offset"]) < size for p in selected):
+        end = start + len(excerpt)
+        overlaps = [p for p in selected if p["rank"] == rank
+                    and p["offset"] < end and start < p["offset"] + len(p["content"])]
+        if overlaps:
+            # Join through the original page, preserving the highest-ranked citation.
+            left = min(start, *(p["offset"] for p in overlaps))
+            right = max(end, *(p["offset"] + len(p["content"]) for p in overlaps))
+            reclaimed = sum(len(p["content"]) + 2 for p in overlaps)
+            extra = right - left + 2 - reclaimed
+            if extra <= remaining:
+                overlaps[0].update(offset=left, content=results[rank - 1][field][left:right])
+                for absorbed in overlaps[1:]:
+                    selected.remove(absorbed)
+                remaining -= extra
+                seen.add(excerpt)
             continue
         # Keep passages intact rather than appending a fragment of the next one.
-        if len(excerpt) > remaining:
+        required = len(excerpt) + (2 if selected else 0)
+        if required > remaining:
             continue
         selected.append({"content": excerpt, "rank": rank, "offset": start, "field": field,
-                         "manual": manual_name(results[rank - 1]), "id": len(selected) + 1,
+                         "manual": manual_name(results[rank - 1]),
                          "score": results[rank - 1].get("@search.score")})
         result = results[rank - 1]
         blob = blob_name(result.get("metadata_storage_path"))
@@ -91,7 +106,9 @@ def select_passages(results, question, search_query, limit):
             if isinstance(result.get("page"), int) and result["page"] > 0:
                 selected[-1]["page"] = result["page"]
         seen.add(excerpt)
-        remaining -= len(excerpt) + 2
+        remaining -= required
         if remaining <= 0:
             break
+    for number, passage in enumerate(selected, 1):
+        passage["id"] = number
     return selected
