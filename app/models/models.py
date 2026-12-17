@@ -12,42 +12,40 @@ from sqlalchemy.orm import relationship
 db = SQLAlchemy()
 
 
-class User(db.Model):
-    __tablename__ = "users"
+class ChatOwner(db.Model):
+    __tablename__ = "owners"
+    __table_args__ = {"schema": "hvac"}
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    email = Column(String, unique=True, nullable=False)
-    password_hash = Column(String, nullable=False)
-
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow)
-
-    sessions = relationship("ChatSession", back_populates="user")
+    # Provisioned by the auth.users trigger, never by the request handler.
+    id = Column(UUID(as_uuid=True), primary_key=True)
+    sessions = relationship("ChatSession", back_populates="user", passive_deletes="all")
 
 
 class ChatSession(db.Model):
     __tablename__ = "chat_sessions"
+    __table_args__ = {"schema": "hvac"}
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True),
-                     ForeignKey("users.id", ondelete="CASCADE"),
+                     ForeignKey("hvac.owners.id", ondelete="CASCADE"),
                      nullable=False)
 
     title = Column(String)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow)
 
-    user = relationship("User", back_populates="sessions")
+    user = relationship("ChatOwner", back_populates="sessions")
     messages = relationship("ChatMessage", back_populates="session",
                             cascade="all, delete-orphan")
 
 
 class ChatMessage(db.Model):
     __tablename__ = "chat_messages"
+    __table_args__ = {"schema": "hvac"}
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     session_id = Column(UUID(as_uuid=True),
-                        ForeignKey("chat_sessions.id", ondelete="CASCADE"),
+                        ForeignKey("hvac.chat_sessions.id", ondelete="CASCADE"),
                         nullable=False)
 
     role = Column(String, nullable=False)
@@ -65,7 +63,8 @@ class ChatMessage(db.Model):
 
 class MessageEvidence(db.Model):
     __tablename__ = "chat_message_evidence"
+    __table_args__ = {"schema": "hvac"}
 
-    message_id = Column(UUID(as_uuid=True), ForeignKey("chat_messages.id", ondelete="CASCADE"),
+    message_id = Column(UUID(as_uuid=True), ForeignKey("hvac.chat_messages.id", ondelete="CASCADE"),
                         primary_key=True)
     passages = Column(JSON, nullable=False)

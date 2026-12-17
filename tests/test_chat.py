@@ -33,10 +33,7 @@ def test_followup_uses_only_selected_chat(client, auth_headers, monkeypatch):
     assert (source["id"], source["manual"], source["content"]) == (1, "HVAC.pdf", "Manual excerpt")
 
 
-def test_signed_pdf_is_issued_only_for_owned_saved_passage(app, client, auth_headers, monkeypatch):
-    from app.models import User, db
-    from app.services.auth_service import create_token
-
+def test_signed_pdf_is_issued_only_for_owned_saved_passage(client, auth_headers, other_headers, monkeypatch):
     blob = "editions/Unit A.pdf"
     search = MagicMock()
     search.search_documents.return_value = [{
@@ -56,12 +53,7 @@ def test_signed_pdf_is_issued_only_for_owned_saved_passage(app, client, auth_hea
     _, _, message_id, number = source["pdf_path"].split("/")
     endpoint = f"/api/v1/messages/{message_id}/sources/{number}/link"
     assert client.get(endpoint).status_code == 401
-    with app.app_context():
-        other = User(email="another@example.invalid", password_hash="unused")
-        db.session.add(other)
-        db.session.commit()
-        token = create_token(other.id, app.config["SECRET_KEY"])
-    assert client.get(endpoint, headers={"Authorization": f"Bearer {token}"}).status_code == 404
+    assert client.get(endpoint, headers=other_headers).status_code == 404
     signer.assert_not_called()
     response = client.get(endpoint, headers=auth_headers)
     assert response.get_json()["url"].endswith("#page=73")

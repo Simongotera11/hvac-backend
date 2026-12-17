@@ -1,108 +1,88 @@
-from flask import Blueprint, request, jsonify, g
-from app.models import User, db
-import jwt
-from datetime import datetime, timedelta, timezone
+"""Authenticate chat requests with the configured Supabase project's public keys."""
 from functools import wraps
+from urllib.parse import urlsplit
 from uuid import UUID
-import bcrypt
 
-ALG = "HS256"
+import jwt
+from flask import current_app, g, jsonify, request
+from jwt.exceptions import PyJWKClientConnectionError
+from sqlalchemy import Column, DateTime, MetaData, Table, Uuid, select
 
-auth_bp = Blueprint("auth", __name__)
-
-
-def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+from app.models import ChatOwner, db
 
 
-def verify_password(password: str, password_hash: str) -> bool:
-    return bcrypt.checkpw(password.encode(), password_hash.encode())
+# Read only the Auth fields needed for authorization. Supabase owns this table.
+auth_users = Table(
+    "users", MetaData(), Column("id", Uuid, primary_key=True),
+    Column("email_confirmed_at", DateTime(timezone=True)), schema="auth",
+)
 
 
-def now():
-    return datetime.now(timezone.utc)
+auth_sessions = Table(
+    "sessions", auth_users.metadata, Column("id", Uuid, primary_key=True),
+    Column("user_id", Uuid), schema="auth",
+)
 
 
-def create_token(user_id: int, secret_key, expires_minutes=30) -> str:
-    exp = now() + timedelta(minutes=expires_minutes)
-    payload = {
-        "sub": str(user_id),
-        "iat": int(now().timestamp()),
-        "exp": int(exp.timestamp()),
-        "type": "access",
-    }
-    token = jwt.encode(payload, secret_key, algorithm=ALG)
+def configure_auth(app, url, production, local_host=None):
+    project = url.rstrip("/")
+    parsed = urlsplit(project)
+    local = not production and parsed.hostname in {"localhost", "127.0.0.1", "host.docker.internal"}
+    if (not parsed.hostname or parsed.path or parsed.query or parsed.fragment or parsed.username
+            or not (parsed.scheme == "https" or (local and parsed.scheme == "http"))):
+        raise ValueError("Configure SUPABASE_URL with the Supabase project origin")
+    issuer = project + "/auth/v1"
+    app.config["SUPABASE_ISSUER"] = issuer
+    key_origin = issuer
+    if local and local_host == "host.docker.internal":
+        key_origin = issuer.replace("127.0.0.1", "host.docker.internal")
+    app.extensions["supabase_jwks"] = jwt.PyJWKClient(
+        key_origin + "/.well-known/jwks.json", timeout=5, lifespan=300
+    )
 
-    if isinstance(token, bytes):  # handle PyJWT < 2.0
-        token = token.decode("utf-8")
-    return token
+
+def verified_identity(token):
+    header = jwt.get_unverified_header(token)
+    if header.get("alg") not in ("ES256", "RS256") or not isinstance(header.get("kid"), str):
+        raise ValueError("Unsupported token")
+    key = current_app.extensions["supabase_jwks"].get_signing_key(header["kid"])
+    claims = jwt.decode(
+        token, key.key, algorithms=[key.algorithm_name],
+        issuer=current_app.config["SUPABASE_ISSUER"], audience="authenticated",
+        options={"require": ["sub", "exp", "iss", "aud", "role", "session_id"]},
+    )
+    if claims["role"] != "authenticated" or claims.get("is_anonymous") is not False:
+        raise ValueError("Expected a non-anonymous user")
+    return UUID(claims["sub"]), UUID(claims["session_id"])
 
 
 def jwt_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        from flask import current_app as app
-        header = request.headers.get("Authorization", "")
-        parts = header.split()
-
-        if len(parts) != 2 or parts[0].lower() != "bearer":
-            return jsonify({"error": 401, "message": "Missing Authorization: Bearer <token>"}), 401
-
-        token = parts[1]
+        parts = request.headers.get("Authorization", "").split()
         try:
-            data = jwt.decode(token, app.config["SECRET_KEY"], algorithms=["HS256"])
-        except jwt.ExpiredSignatureError:
-            return jsonify({"error": 401, "message": "Token expired"}), 401
-        except jwt.InvalidTokenError:
-            return jsonify({"error": 401, "message": "Invalid token"}), 401
+            if len(parts) != 2 or parts[0].lower() != "bearer":
+                raise ValueError("Missing bearer token")
+            subject, session_id = verified_identity(parts[1])
+        except PyJWKClientConnectionError:
+            return jsonify(error="Authentication temporarily unavailable"), 503
+        except (jwt.PyJWTError, ValueError, TypeError, AttributeError, OverflowError):
+            return jsonify(error="Invalid or missing access token"), 401
 
-        # load user from DB
-        try:
-            user_id = UUID(data["sub"])
-        except (KeyError, ValueError, TypeError):
-            return jsonify({"error": 401, "message": "Invalid token subject"}), 401
-        user = db.session.get(User, user_id)
-        if not user:
-            return jsonify({"error": 404, "message": "User not found"}), 404
-
-        g.current_user = user
+        # Logout removes the session before the JWT expires. Never cache this check.
+        owner = db.session.scalar(
+            select(ChatOwner.id)
+            .join(auth_users, auth_users.c.id == ChatOwner.id)
+            .join(auth_sessions, auth_sessions.c.user_id == ChatOwner.id)
+            .where(
+                ChatOwner.id == subject,
+                auth_sessions.c.id == session_id,
+                auth_users.c.email_confirmed_at.is_not(None),
+            )
+        )
+        if owner is None:
+            return jsonify(error="Session or account unavailable"), 401
+        g.owner_id = subject
         return fn(*args, **kwargs)
 
     return wrapper
-
-
-# Login endpoint - FIXED to require password
-@auth_bp.post("/login")
-def login():
-    from flask import current_app as app
-    data = request.get_json() or {}
-    
-    try:
-        email = data.get("email")
-        password = data.get("password")
-
-        # Validate input
-        if not email or not password:
-            return jsonify({"error": 400, "message": "Email and password are required"}), 400
-
-        # Find user by email
-        user = User.query.filter_by(email=email).first()
-        if not user:
-            return jsonify({"error": 401, "message": "Invalid credentials"}), 401
-
-        # Verify password
-        if not verify_password(password, user.password_hash):
-            return jsonify({"error": 401, "message": "Invalid credentials"}), 401
-
-        # Create token
-        token = create_token(user_id=user.id, secret_key=app.config["SECRET_KEY"])
-        
-        return jsonify({
-            "access_token": token,
-            "token_type": "bearer",
-            "expires_in": app.config.get("ACCESS_TOKEN_MINUTES", 30) * 60
-        }), 200
-    
-    except Exception as e:
-        print(f"Login error: {e}")
-        return jsonify({"error": 500, "message": "Internal server error"}), 500

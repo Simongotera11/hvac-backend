@@ -28,9 +28,7 @@ jobs:
               run: |
                   cat > .env << EOF
                   # Application Configuration
-                  SECRET_KEY=test-secret-key
-                  ACCESS_TOKEN_MINUTES=30
-                  FRONTEND_URL=http://localhost:3000
+                  FRONTEND_URL=http://localhost:5173
 
                   # Azure Search Configuration (mocked in tests)
                   AZURE_SEARCH_ENDPOINT=https://test-search-endpoint.search.windows.net

@@ -29,7 +29,7 @@ A Flask-based backend API for an HVAC knowledge base chatbot using Retrieval-Aug
 ## Features
 
 -   **RAG-Powered Chat**: Retrieve relevant HVAC documentation and generate contextual answers using Azure OpenAI
--   **User Authentication**: JWT-based authentication system with bcrypt password hashing
+-   **User Authentication**: Supabase Auth with verified access tokens
 -   **Chat Session Management**: Create, view, and manage conversation history
 -   **Azure AI Search Integration**: Vector search for finding relevant HVAC documentation
 -   **Cost Tracking**: Track token usage and costs for each AI interaction
@@ -42,8 +42,8 @@ A Flask-based backend API for an HVAC knowledge base chatbot using Retrieval-Aug
 ## Tech Stack
 
 -   **Backend Framework**: Flask 3.x
--   **Database**: local PostgreSQL for development, Supabase PostgreSQL for production, SQLite for tests
--   **Authentication**: JWT (PyJWT) + bcrypt
+-   **Database**: local Supabase PostgreSQL for development, Supabase PostgreSQL for production, SQLite for tests
+-   **Authentication**: Supabase Auth and PyJWT
 -   **AI Services**:
     -   Azure AI Search (Vector Search)
     -   Azure OpenAI (gpt-5.4-mini)
@@ -66,7 +66,7 @@ A Flask-based backend API for an HVAC knowledge base chatbot using Retrieval-Aug
 ## Prerequisites
 
 -   Python 3.11 or higher (3.13 recommended)
--   PostgreSQL for local development (provided by Docker Compose)
+-   Supabase CLI and Docker for local development
 -   Azure subscription with:
     -   Azure AI Search service
     -   Azure OpenAI service
@@ -108,13 +108,9 @@ Create a `.env` file in the root directory:
 
 ```bash
 # Application Configuration
-SECRET_KEY=your-secret-key-here-change-in-production
-ACCESS_TOKEN_MINUTES=30
-FRONTEND_URL=http://localhost:3000
-
-# Local database defaults work without any Supabase credentials.
-# If port 5432 is busy, uncomment this line.
-# LOCAL_DB_PORT=5433
+SUPABASE_URL=http://127.0.0.1:54321
+FRONTEND_URL=http://localhost:5173
+APP_ENV=development
 
 # Azure AI Search Configuration
 AZURE_SEARCH_ENDPOINT=https://your-search-service.search.windows.net
@@ -141,7 +137,7 @@ Set `SEARCH_DIAGNOSTICS=true` in the backend `.env`, apply it with `docker compo
 
 Search index `hvac-manual-pages-v1` stores the PDF text, physical page number, and source blob path for each section. Its hourly PDF-only indexer uses the existing `hvac-data` data source. The reproducible resource definitions are in `scripts/configure_page_index.py`. Set `AZURE_SEARCH_INDEX_NAME=hvac-manual-pages-v1` after the first successful indexing run. Upload manuals to the `hvac` container of `chatbothvac`; no filename registration is required.
 
-Flask stores the excerpt, blob name, and page with the answer in `chat_message_evidence`. On each click it checks chat ownership and issues a 10-minute HTTPS read-only user delegation SAS scoped to that PDF. Signed URLs are excluded from stored chat history. Run `flask --app run create-tables` before deploying against an existing database.
+Flask stores the excerpt, blob name, and page with the answer in `chat_message_evidence`. On each click it checks chat ownership and issues a 10-minute HTTPS read-only user delegation SAS scoped to that PDF. Signed URLs are excluded from stored chat history. Apply the [Supabase migration](supabase/migrations/20261216190000_chat_ownership.sql) before starting Flask.
 
 Give the App Service managed identity **Storage Blob Data Reader** on the manual container and **Storage Blob Delegator** on the storage account. Locally, set `AZURE_TENANT_ID` to the Directory (tenant) ID of the subscription that owns the storage account, then use an Azure development identity with the same roles. `docker compose run --rm --no-deps web python -m app.services.private_pdfs` signs in using Microsoft's device flow. Its developer token cache lives in the local Docker volume `pdf_dev_identity`. Production uses the Azure Identity SDK credential chain. For another storage account or container set `AZURE_PDF_STORAGE_ACCOUNT` and `AZURE_PDF_CONTAINER` on the backend.
 
@@ -159,49 +155,13 @@ Default USD estimates per million tokens use $0.75 for uncached input, $0.075 fo
 
 ## Running Locally
 
-### Standard Flask Development Server
+Run `supabase start` from this directory with Docker running. The CLI provisions Auth, the local inbox and PostgreSQL on port 54322, and applies migrations on first creation. Run `supabase functions serve delete-account` for account deletion. Keep the service role key out of React. Use the CLI project URL and publishable key in the frontend.
 
-Start PostgreSQL on your machine, initialize the local tables, and run Flask from your virtual environment:
-
-```bash
-docker compose up -d --wait db
-python -m flask --app run create-tables
-python run.py
-```
-
-The API will be available at: `http://localhost:5000`
-
-### Using Gunicorn (Production-like)
-
-```bash
-gunicorn --bind 0.0.0.0:5000 --workers 4 run:app
-```
-
----
+Run `python run.py` for Flask. Sign up through React and follow the confirmation email in the local inbox from the same browser. Flask requires ES256 or RS256 Supabase tokens. See [Auth rollout and verification](docs/AUTH.md) for setup and rollback.
 
 ## Running with Docker
 
-### Option 1: Docker Compose (Recommended)
-
-```bash
-# Build and start services
-docker compose up --build
-
-# Run in detached mode
-docker compose up -d
-
-# View logs
-docker compose logs -f web
-
-# Stop services
-docker compose down
-```
-
-Compose creates the local tables at startup. Chat history persists in the `postgres_data` volume across restarts and `docker compose down`. The host app uses `127.0.0.1`; the container uses the `db` service. Both use the same local database.
-
-The application will be available at: `http://localhost:5000`
-
----
+Start the local Supabase stack first, then run `docker compose up --build web`. Compose connects Flask to the host Supabase stack through `host.docker.internal`. The previous standalone PostgreSQL volume is not used or removed.
 
 ## API Documentation
 
@@ -212,116 +172,9 @@ The application will be available at: `http://localhost:5000`
 
 ---
 
-### Authentication Endpoints
+### Authentication
 
-#### Register User
-
-```http
-POST /api/v1/users/
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "securepassword123"
-}
-```
-
-**Response (201 Created):**
-
-```json
-{
-    "id": "uuid-here",
-    "email": "user@example.com",
-    "created_at": "2025-12-01T10:00:00"
-}
-```
-
----
-
-#### Login
-
-```http
-POST /api/v1/auth/login
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "securepassword123"
-}
-```
-
-**Response (200 OK):**
-
-```json
-{
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "token_type": "bearer",
-    "expires_in": 1800
-}
-```
-
----
-
-### User Management Endpoints
-
-#### Get User by ID
-
-```http
-GET /api/v1/users/{user_id}
-```
-
-**Response (200 OK):**
-
-```json
-{
-    "id": "uuid-here",
-    "email": "user@example.com",
-    "created_at": "2025-12-01T10:00:00",
-    "updated_at": "2025-12-01T10:00:00"
-}
-```
-
----
-
-#### Update User
-
-```http
-PUT /api/v1/users/{user_id}
-Content-Type: application/json
-
-{
-  "email": "newemail@example.com",
-  "password": "newpassword123"
-}
-```
-
-**Response (200 OK):**
-
-```json
-{
-    "id": "uuid-here",
-    "email": "newemail@example.com",
-    "updated_at": "2025-12-01T11:00:00"
-}
-```
-
----
-
-#### Delete User
-
-```http
-DELETE /api/v1/users/{user_id}
-```
-
-**Response (200 OK):**
-
-```json
-{
-    "message": "User deleted"
-}
-```
-
----
+Use the Supabase client for signup, verification, login, refresh, password recovery, email and password changes, and logout. The old Flask login and user routes have been removed. Send the Supabase access token to all five chat routes. Only the verified subject can access its sessions, messages and signed citation links. Missing or invalid credentials return `401`. A session owned by another user returns `404`.
 
 ### Chat Endpoints (Requires Authentication)
 
@@ -507,8 +360,8 @@ pytest tests/test_auth.py -v
 
 The test suite includes:
 
--   ? User CRUD operations
--   ? Authentication (login, JWT validation)
+-   ? Retired route checks
+-   ? Supabase signature and claim validation
 -   ? Chat session management
 -   ? Protected endpoint authorization
 -   ? Input validation
@@ -536,8 +389,7 @@ The project includes a GitHub Actions workflow (`.github/workflows/main_hvac-bac
 Set these in Azure Web App Configuration:
 
 ```bash
-SECRET_KEY=production-secret-key
-ACCESS_TOKEN_MINUTES=30
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 FRONTEND_URL=https://your-frontend-url.com
 
 # Supabase PostgreSQL (Azure App Service also selects production automatically)
@@ -573,7 +425,6 @@ hvac-backend/
 ?   ??? api/
 ?   ?   ??? __init__.py
 ?   ?   ??? routes.py                # Chat API endpoints
-?   ?   ??? user.py                  # User CRUD endpoints
 ?   ?   ??? validators.py            # Request validation
 ?   ??? models/
 ?   ?   ??? __init__.py
@@ -609,8 +460,7 @@ hvac-backend/
 
 | Variable                  | Description                       | Required | Default |
 | ------------------------- | --------------------------------- | -------- | ------- |
-| `SECRET_KEY`              | Flask secret key for sessions/JWT | Yes      | -       |
-| `ACCESS_TOKEN_MINUTES`    | JWT token expiration time         | No       | 30      |
+| `SUPABASE_URL` | Project origin for token verification | Production | Local Supabase API |
 | `FRONTEND_URL`            | Frontend URL for CORS             | Yes      | -       |
 | `user`                    | Database username                 | Production | -       |
 | `password`                | Database password                 | Production | -       |
