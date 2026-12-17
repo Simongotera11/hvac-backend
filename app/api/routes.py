@@ -46,35 +46,33 @@ def recent_history(session_id):
 @jwt_required
 def ask_question():
     try:
-        user = g.current_user
-
         # Validate request
         data = validate_ask_request(request)
         question = data['question']
         top_k = data.get('top_k', 6)
         session_id = data.get("session_id")  # Optional: continue conversation
 
-      
+
         # CREATE OR LOAD CHAT SESSION
-       
+
         history = []
         if session_id is not None:
             try:
                 session_uuid = UUID(str(session_id))
             except ValueError:
                 return jsonify({"error": "Invalid session"}), 404
-            session = db.session.get(ChatSession, session_uuid)
-            if not session or session.user_id != user.id:
+            session = ChatSession.query.filter_by(id=session_uuid, user_id=g.owner_id).first()
+            if not session:
                 return jsonify({"error": "Invalid session"}), 404
             history = recent_history(session.id)
         else:
-            session = ChatSession(user_id=user.id, title=question[:50])
+            session = ChatSession(user_id=g.owner_id, title=question[:50])
             db.session.add(session)
             db.session.commit()
 
-        
+
         # SAVE USER MESSAGE
-        
+
         user_msg = ChatMessage(
             session_id=session.id,
             role="user",
@@ -84,9 +82,9 @@ def ask_question():
         db.session.add(user_msg)
         db.session.commit()
 
-   
+
         # Perform Vector Search (lazy init)
-      
+
         search_service = get_search_service()
         # Carry the last exchange's terms into keyword retrieval for references
         # such as "that code", without sending the whole transcript to Search.
@@ -135,13 +133,13 @@ def ask_question():
                 )
 
         # Query Azure OpenAI + collect tokens (lazy init)
-        
+
         openai_service = get_openai_service()
         answer, usage, cost = openai_service.generate_answer(question, context, history)
 
-       
+
         # SAVE ASSISTANT MESSAGE
-       
+
         assistant_msg = ChatMessage(
             session_id=session.id,
             role="assistant",
@@ -170,8 +168,9 @@ def ask_question():
             "success": True
         })
 
-    except Exception as e:
-        return jsonify({"error": str(e), "success": False}), 500
+    except Exception as exc:
+        current_app.logger.error("Chat request failed (%s)", type(exc).__name__)
+        return jsonify({"error": "Chat request failed", "success": False}), 500
 
 
 #  GET CHAT SESSIONS BY USER (REQUIRES AUTH)
@@ -179,17 +178,13 @@ def ask_question():
 @api_bp.route('/sessions', methods=['GET'])
 @jwt_required
 def get_user_sessions():
-    print("\n\n\nFetching chat sessions endpoint called")
     """Get all chat sessions for the authenticated user"""
     try:
-        user = g.current_user
-        print(f"\n\n\nFetching sessions for user {user.id}")
-        
         # Query sessions ordered by most recent first
-        sessions = ChatSession.query.filter_by(user_id=user.id)\
+        sessions = ChatSession.query.filter_by(user_id=g.owner_id)\
             .order_by(ChatSession.updated_at.desc())\
             .all()
-        
+
         sessions_data = []
         for session in sessions:
             sessions_data.append({
@@ -200,16 +195,16 @@ def get_user_sessions():
                 "total_cost_usd": float(sum(m.cost_usd or 0 for m in session.messages)),
                 "message_count": len(session.messages)
             })
-        
+
         return jsonify({
             "sessions": sessions_data,
             "total": len(sessions_data),
             "success": True
         }), 200
-        
-    except Exception as e:
-        print(f"\n\n\nError fetching sessions: {e}")
-        return jsonify({"error": str(e), "success": False}), 500
+
+    except Exception as exc:
+        current_app.logger.error("Chat request failed (%s)", type(exc).__name__)
+        return jsonify({"error": "Chat request failed", "success": False}), 500
 
 
 
@@ -219,25 +214,17 @@ def get_user_sessions():
 def get_session_messages(session_id):
     """Get all messages for a specific chat session"""
     try:
-        user = g.current_user
-        
         # Get the session and verify ownership
-        session = ChatSession.query.get(session_id)
-        print(f"\n\n\nFetching messages for session {session_id} of user {user.id}")
-        
+        session = ChatSession.query.filter_by(id=session_id, user_id=g.owner_id).first()
+
         if not session:
             return jsonify({"error": "Session not found", "success": False}), 404
-        
-        if session.user_id != user.id:
-            return jsonify({"error": "Unauthorized access to this session", "success": False}), 403
-        
-        
-        
+
         # Get all messages ordered by creation time
         messages = ChatMessage.query.filter_by(session_id=session_id)\
             .order_by(ChatMessage.created_at.asc())\
             .all()
-        
+
         evidence = dict(db.session.query(MessageEvidence.message_id, MessageEvidence.passages)
                         .join(ChatMessage, ChatMessage.id == MessageEvidence.message_id)
                         .filter(ChatMessage.session_id == session_id).all())
@@ -249,7 +236,7 @@ def get_session_messages(session_id):
                 "content": message.content,
                 "created_at": message.created_at.isoformat()
             }
-            
+
             # Include token/cost data for assistant messages
             if message.role == "assistant":
                 msg_data["sources"] = [link_passage(p, message.id) for p in evidence.get(message.id, [])]
@@ -257,9 +244,9 @@ def get_session_messages(session_id):
                 msg_data["token_completion"] = message.token_completion
                 msg_data["token_total"] = message.token_total
                 msg_data["cost_usd"] = float(message.cost_usd) if message.cost_usd is not None else None
-            
+
             messages_data.append(msg_data)
-        
+
         return jsonify({
             "session_id": str(session.id),
             "session_title": session.title,
@@ -268,11 +255,11 @@ def get_session_messages(session_id):
             "total_cost_usd": float(sum(m.cost_usd or 0 for m in messages)),
             "success": True
         }), 200
-        
-    except Exception as e:
-        print(f"\n\n\n\n\n\nError fetching messages: {e}\n\n\n\n\n")
-        return jsonify({"error": str(e), "success": False}), 500
-    
+
+    except Exception as exc:
+        current_app.logger.error("Chat request failed (%s)", type(exc).__name__)
+        return jsonify({"error": "Chat request failed", "success": False}), 500
+
 
 #  DELETE CHAT SESSION (REQUIRES AUTH)
 @api_bp.route('/sessions/<uuid:session_id>', methods=['DELETE'])
@@ -280,31 +267,23 @@ def get_session_messages(session_id):
 def delete_session(session_id):
     """Delete a specific chat session and all its messages"""
     try:
-        user = g.current_user
-        
         # Get the session and verify ownership
-        session = ChatSession.query.get(session_id)
-        
+        session = ChatSession.query.filter_by(id=session_id, user_id=g.owner_id).first()
+
         if not session:
             return jsonify({
                 "error": "Session not found",
                 "success": False
             }), 404
-        
-        if session.user_id != user.id:
-            return jsonify({
-                "error": "Unauthorized access to this session",
-                "success": False
-            }), 403
-        
+
         # Get message count before deletion (for confirmation)
         message_count = len(session.messages)
         session_title = session.title
-        
+
         # Delete the session (messages will be deleted automatically due to cascade)
         db.session.delete(session)
         db.session.commit()
-        
+
         return jsonify({
             "message": "Session deleted successfully",
             "session_id": str(session_id),
@@ -312,11 +291,12 @@ def delete_session(session_id):
             "messages_deleted": message_count,
             "success": True
         }), 200
-        
-    except Exception as e:
+
+    except Exception as exc:
+        current_app.logger.error("Chat request failed (%s)", type(exc).__name__)
         db.session.rollback()
         return jsonify({
-            "error": str(e),
+            "error": "Chat request failed",
             "success": False
         }), 500
 
@@ -325,7 +305,7 @@ def delete_session(session_id):
 def private_pdf_link(message_id, source_id):
     evidence = (MessageEvidence.query.join(ChatMessage, ChatMessage.id == MessageEvidence.message_id)
                 .join(ChatSession, ChatSession.id == ChatMessage.session_id)
-                .filter(MessageEvidence.message_id == message_id, ChatSession.user_id == g.current_user.id)
+                .filter(MessageEvidence.message_id == message_id, ChatSession.user_id == g.owner_id)
                 .one_or_none())
     passage = next((p for p in evidence.passages if p["id"] == source_id), None) if evidence else None
     if not passage or not passage.get("blob"):

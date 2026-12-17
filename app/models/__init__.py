@@ -1,12 +1,12 @@
 from .models import (
-    User,
+    ChatOwner,
     ChatSession,
     ChatMessage,
     db
 )
 
 __all__ = [
-    'User',
+    'ChatOwner',
     'ChatSession', 
     'ChatMessage',
     'db'

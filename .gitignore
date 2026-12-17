@@ -38,3 +38,7 @@ coverage.xml
 
 /PRODUCTION_READINESS.md
 /evals/results-150
+
+/supabase/.temp/
+/supabase/.branches/
+/supabase/.env*

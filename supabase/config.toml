@@ -1,0 +1,25 @@
+project_id = "hvac-chat"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/verified", "http://localhost:5173/reset-password"]
+enable_anonymous_sign_ins = false
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+require_current_password = true
+
+[functions.delete-account]
+# Asymmetric tokens are verified with Auth's getUser inside the handler.
+verify_jwt = false
